@@ -1,0 +1,7 @@
+# .env file ke aakhir mein yeh line add karein (apni Groq key ke saath):
+GROQ_API_KEY=gsk_yahan_apni_groq_key_paste_karein
+
+# Neeche wali lines optional hain. Zaroorat ho to hi # hata kar badlein:
+# LLM_CHAIN=gemini:gemini-3.5-flash,gemini:gemini-3.1-flash-lite,groq:llama-3.3-70b-versatile,groq:llama-3.1-8b-instant
+# GEMINI_THINKING_LEVEL=low
+# LLM_COOLDOWN_SECONDS=90

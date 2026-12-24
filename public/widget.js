@@ -71,6 +71,12 @@
     add(cfg.greeting || 'Assalam o Alaikum!', 'bot');
 
     var input = $('.row input'), btn = $('.row button');
+    var history = []; // aakhri sawal-jawab, taake "uski fees?" jaise follow-up sawal samajh aayein
+
+    // Markdown ki nishaniyan (** aur #) hata do, chat mein saada text dikhao
+    function clean(t) {
+      return String(t).replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim();
+    }
 
     function send() {
       var text = input.value.trim();
@@ -80,15 +86,32 @@
       var wait = add('...', 'bot');
       btn.disabled = true;
 
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 50000);
+
       fetch(api + '/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ message: text })
+        body: JSON.stringify({ message: text, history: history.slice(-6) }),
+        signal: ctrl ? ctrl.signal : undefined
       })
-        .then(function (r) { return r.json().catch(function () { return {}; }); })
-        .then(function (d) { wait.textContent = d.reply || 'Maazrat, kuch masla aa gaya.'; })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d || {} }; });
+        })
+        .then(function (x) {
+          var reply = clean(x.d.reply || 'Maazrat, kuch masla aa gaya.');
+          wait.textContent = reply;
+          if (x.ok && x.d.reply) {
+            history.push({ role: 'user', content: text }, { role: 'assistant', content: reply });
+            if (history.length > 12) history.splice(0, history.length - 12);
+          }
+        })
         .catch(function () { wait.textContent = 'Network ka masla hai. Dobara try karein.'; })
-        .then(function () { btn.disabled = false; $('.msgs').scrollTop = 1e9; });
+        .then(function () {
+          clearTimeout(timer);
+          btn.disabled = false;
+          $('.msgs').scrollTop = 1e9;
+        });
     }
 
     btn.onclick = send;
