@@ -10,7 +10,7 @@ return [
     // Pehla model busy ho (503) ya limit khatam ho to agli entry khud try hoti hai.
     'chain' => array_values(array_filter(array_map('trim', explode(',', (string) env(
         'LLM_CHAIN',
-        'gemini:gemini-3.5-flash,gemini:gemini-3.1-flash-lite,groq:llama-3.3-70b-versatile,groq:llama-3.1-8b-instant'
+        'gemini:gemini-3.1-flash-lite,gemini:gemini-3.5-flash,groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b'
     ))))),
 
     // Gemini ko kam sochne ko kehna = jaldi jawab (chat ke liye kaafi hai)
@@ -21,8 +21,8 @@ return [
     'max_output_tokens' => (int) env('LLM_MAX_OUTPUT_TOKENS', 600),
 
     // Ek koshish ki zyada se zyada muddat (seconds), aur poori koshishon ki kul muddat
-    'attempt_timeout' => (int) env('LLM_ATTEMPT_TIMEOUT', 20),
-    'total_timeout' => (int) env('LLM_TOTAL_TIMEOUT', 40),
+    'attempt_timeout' => (int) env('LLM_ATTEMPT_TIMEOUT', 12),
+    'total_timeout' => (int) env('LLM_TOTAL_TIMEOUT', 30),
 
     // Fail hone wala model itni der (seconds) ke liye chhod diya jata hai, taake agle sawal tez chalein
     'cooldown' => (int) env('LLM_COOLDOWN_SECONDS', 90),
